@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html>
+    <head>        
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>Web Map Solar PV Development </title>
+
+        <link rel="stylesheet" href="css/qgis2web.css"><link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,700;0,800;1,400;1,500&display=swap" rel="stylesheet"> 
+
+        <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/popper.js@1.14.7/dist/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
+   
+        <link rel="stylesheet" href="http://cdn.leafletjs.com/leaflet-0.7/leaflet.css"/>
+        <link rel="stylesheet" href="http://leaflet.github.io/Leaflet.draw/leaflet.draw.css"/>
+
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.8.0/dist/leaflet.css" integrity="sha512-hoalWLoI8r4UszCkZ5kL8vayOGVae1oxXe/2A4AO6J9+580uKHDO3JdHb7NzwwzK5xr/Fs0W40kiNHxM9vyTtQ==" crossorigin=""/>
+        <script src="https://unpkg.com/leaflet@1.8.0/dist/leaflet.js" integrity="sha512-BB3hKbKWOc9Ez/TAwyWxNXeoV9c1v6FIeYiBieIWkpLjauysF18NzgR1MBNBXf8/KABdlkX68nAhlwcDFLGPCQ==" crossorigin=""></script>
+        <link rel="stylesheet" href="css/header.css">
+        <link rel="stylesheet" href="css/leaflet.css">
+
+        <link rel="stylesheet" type="text/css" href="plugin/leaflet.defaultextent.css">
+        <script src="plugin/leaflet.defaultextent.js"></script>
+        <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+        <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.locatecontrol/dist/L.Control.Locate.min.css" />
+        <script src="https://cdn.jsdelivr.net/npm/leaflet.locatecontrol/dist/L.Control.Locate.min.js" charset="utf-8"></script>
+        <script src="https://unpkg.com/georaster/dist/georaster.browser.min.js"></script>
+        <script src="https://unpkg.com/georaster-layer-for-leaflet/dist/georaster-layer-for-leaflet.browser.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/georaster@1.6.0/dist/georaster.browser.bundle.min.js"></script>
+        <script src="https://unpkg.com/georaster-layer-for-leaflet/dist/georaster-layer-for-leaflet.min.js"></script>
+        <script src="data/batasaoi.js"></script>
+        <script src="data/building.js"></script>
+        <link rel = "icon" href = "logogisact.png" 
+        type = "image/x-icon">
+        <style>
+        html, body{
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+#map {
+    width: 100%;
+    height: 85%;
+    padding: 0;
+    margin: 0;}
+        header{
+	        color: white;
+        }
+        .legend p {
+            font-size: 10pt;
+            line-height: 2;
+            margin: 0px;
+        }
+        .legend {
+            padding: 6px 8px;
+            margin: 0px;
+            border-radius: 10px;
+            border: 2px solid #f8edeb;
+            background-clip: padding-box;
+        }
+        #legend-title {
+            font-weight: bold;
+            text-align: center;
+            font-size: 12pt;
+        }
+        .judultgt{
+            font-size:8pt;
+            font-weight: bold;
+            text-align:center;
+            background:#e9d8a6;
+            color:#1b6309;
+            border-radius: 5rem;
+            padding:.5rem .5rem;
+        }
+        </style>
+    </head>
+
+    <body>
+         <!-- Header -->
+         <header class="site-header">
+            <div class="site-identity">
+              <h1><a class="judul"> <b>Web Map</b> <c>Building-Level Solar PV Development Priority Assessment</c> 
+                    <br> <c>Study Case: Central Jakarta and West Jakarta <br>
+                    Author: Dionysius Swedha Cahya Danendra</c> </a></h1>
+            </div>  
+          </header>
+        <!-- Web Map -->
+            <div id='map'></div>
+            <script> 
+                var map = L.map('map', {
+                    center: [-6.175055605638027, 106.80952297979844],
+                    zoom: 12});
+                        //Basemap//
+                        var osm_mapnik = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+	                    maxZoom: 25,
+	                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                        });
+                        var esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+                        });
+                        var carto = L.tileLayer('https://cartodb-basemaps-{s}.global.ssl.fastly.net/dark_all/{z}/{x}/{y}{r}.png',
+                        {attribution:'&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>&copy; <a href="http://cartodb.com/attributions">CartoDB</a>', 
+                        subdomains: 'abcd', 
+                        maxZoom: '25'
+                        });
+                        var OpenTopoMap = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 25,
+                        attribution: 'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)'
+                        });
+                        var googleSat = L.tileLayer('http://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',{
+                        maxZoom: 20,
+                        subdomains:['mt0','mt1','mt2','mt3']
+                        }).addTo(map);
+                        var baseMaps = {
+                            "Google" : googleSat,
+                            "Satellite": esri,
+                            "OSM" : osm_mapnik,
+                            "Dark": carto,
+                            "Topo" : OpenTopoMap                   
+                        }; 
+                        function highlightFeature(e) {
+                            var layer = e.target;
+                            layer.setStyle({
+                                weight: 2,
+                                color: '#FFFFFF',
+                                dashArray: '',
+                                fillOpacity: 0.7
+                            });
+
+                            if (!L.Browser.ie && !L.Browser.opera && !L.Browser.edge) {
+                                layer.bringToFront();
+                            }
+                        }
+                        // Batas AOI//
+                        /* mengatur style */
+                        function getColor(a) {
+                            return  a == "Kota Administrasi Jakarta Pusat" ? "#707070":
+                                    a == "Kota Administrasi Jakarta Barat" ? "#878787":
+                            "#111111"; }
+                        
+                            function style(feature) {
+                                return{
+                                    fillColor: getColor(feature.properties.WADMKK),
+                                    fillOpacity: 0.8,
+                                    color: "#FFFFFF",
+                                    weight: 1.5,
+                                    dashArray: 10,
+                                };
+                            }
+                            var batasaoi = L.geoJson(batasaoi, {
+                                style,
+                                onEachFeature: function (feature, layer) {
+                                    layer.bindPopup(
+                                        "<div style='text-align: center'>" +
+                                        "District " + feature.properties.WADMKC + "<br>" +
+                                        "</div>"
+                                    );
+                                }
+                            }).addTo(map);
+                      
+                        // PV Index //
+                        function getColorByPV(pv) {
+                            return  pv <= 0.004920 ? "#1a9641" :    
+                                    pv <= 0.020880 ? "#a6d96a" :     
+                                    pv <= 0.060640 ? "#ffffc0" :
+                                    pv <= 0.211860 ? "#fdae61" :
+                                    pv <= 1.000000 ? "#d7191c" :    
+                                                "#7f7f7f";   
+                        }
+                        var PV = L.geoJson(building, {
+                            style: function(feature) {
+                                return {
+                                    color: "transparent",
+                                    weight: 0,
+                                    fillOpacity: 1.0,
+                                    fillColor: getColorByPV(feature.properties.PV_index)
+                                };
+                            },
+                            onEachFeature: function(feature, layer) {
+                                layer.bindPopup(
+                                    "<div style='text-align: center'>" +
+                                    "<h1 class='judultgt'>Solar PV Potential Index</h1>" +
+                                    "Index: " + '<strong>' + feature.properties.PV_index + '</strong>' + "<br>" +
+                                    "Building: " + '<strong>' + feature.properties.name + '</strong>' +
+                                    "</div>"
+                                );
+                                layer.on({
+                                mouseover: highlightFeature,
+                                mouseout: function(e) {
+                                    PV.resetStyle(e.target); 
+                                },
+                                click: function(e) {
+                                    highlightFeature(e); 
+                                    layer.openPopup();   
+                                }
+                            });
+                        }}); 
+                        
+                        // Economic //
+                        function getColorByEconomic(economic) {
+                            return  economic <= 0.23124 ? "#1a9641" :    
+                                    economic <= 0.48264 ? "#a6d96a" :     
+                                    economic <= 0.54457 ? "#ffffc0" :
+                                    economic <= 0.59432 ? "#fdae61" :
+                                    economic <= 0.71535 ? "#d7191c" :    
+                                                "#7f7f7f";   
+                        }
+                        var Economic = L.geoJson(building, {
+                            style: function(feature) {
+                                return {
+                                    color: "transparent",
+                                    weight: 0,
+                                    fillOpacity: 1.0,
+                                    fillColor: getColorByEconomic(feature.properties.economic_i)
+                                };
+                            },
+                            onEachFeature: function(feature, layer) {
+                                layer.bindPopup(
+                                    "<div style='text-align: center'>" +
+                                    "<h1 class='judultgt'>Economic Value Index</h1>" +
+                                    "Index: " + '<strong>' + feature.properties.economic_i + '</strong>' + "<br>" +
+                                    "Building: " + '<strong>' + feature.properties.name + '</strong>' +
+                                    "</div>"
+                                );
+                                layer.on({
+                                mouseover: highlightFeature,
+                                mouseout: function(e) {
+                                    Economic.resetStyle(e.target); 
+                                },
+                                click: function(e) {
+                                    highlightFeature(e); 
+                                    layer.openPopup();   
+                                }
+                            });
+                        }});
+                        
+                        // Environment Degradation //
+                        function getColorByEnvironment(environment) {
+                            return  environment <= 0.23068 ? "#1a9641" :    
+                                    environment <= 0.52107 ? "#a6d96a" :     
+                                    environment <= 0.61758 ? "#ffffc0" :
+                                    environment <= 0.69067 ? "#fdae61" :
+                                    environment <= 0.83629 ? "#d7191c" :    
+                                                "#7f7f7f";   
+                        }
+                        var Environment = L.geoJson(building, {
+                            style: function(feature) {
+                                return {
+                                    color: "transparent",
+                                    weight: 0,
+                                    fillOpacity: 1.0,
+                                    fillColor: getColorByEnvironment(feature.properties.environmen)
+                                };
+                            },
+                            onEachFeature: function(feature, layer) {
+                                layer.bindPopup(
+                                    "<div style='text-align: center'>" +
+                                    "<h1 class='judultgt'>Environmental Degradation Index</h1>" +
+                                    "Index: " + '<strong>' + feature.properties.environmen + '</strong>' + "<br>" +
+                                    "Building: " + '<strong>' + feature.properties.name + '</strong>' +
+                                    "</div>"
+                                );
+                                layer.on({
+                                mouseover: highlightFeature,
+                                mouseout: function(e) {
+                                    PV.resetStyle(e.target); 
+                                },
+                                click: function(e) {
+                                    highlightFeature(e); 
+                                    layer.openPopup();   
+                                }
+                            });
+                        }});
+                        
+                        // Priority //
+                        function getColorByPrio(prio) {
+                            return  prio === "Low" ? "#1a9641" :    
+                                    prio === "Medium" ? "#ffffc0" :     
+                                    prio === "High" ? "#d7191c" :    
+                                                "#7f7f7f";   
+                        }
+                        var Priority = L.geoJson(building, {
+                            style: function(feature) {
+                                return {
+                                    color: "transparent",
+                                    weight: 0,
+                                    fillOpacity: 1.0,
+                                    fillColor: getColorByPrio(feature.properties.priority_c)
+                                };
+                            },
+                            onEachFeature: function(feature, layer) {
+                                layer.bindPopup(
+                                    "<div style='text-align: center'>" +
+                                    "<h1 class='judultgt'>Solar PV Development Priority</h1>" +
+                                    "Priority: " + '<strong>' + feature.properties.priority_c + '</strong>' + "<br>" +
+                                    "Building: " + '<strong>' + feature.properties.name + '</strong>' +
+                                    "</div>"
+                                );
+                                layer.on({
+                                mouseover: highlightFeature,
+                                mouseout: function(e) {
+                                    PV.resetStyle(e.target); 
+                                },
+                                click: function(e) {
+                                    highlightFeature(e); 
+                                    layer.openPopup();   
+                                }
+                            });
+                        }});
+
+                        var overlayMaps = {
+                        "Study Area" : batasaoi,
+                        "PV Potential Index" : PV,
+                        "Economic Index" : Economic,
+                        "Environmental Index" : Environment,
+                        "Solar PV Development Priority" : Priority,
+                        };
+
+                        var layerControl = L.control.layers(baseMaps, overlayMaps, { position: 'topleft' }).addTo(map);
+                        var extent = L.control.defaultExtent({ position: 'topright' }).addTo(map);
+                        
+                        /*Legend specific*/
+                        var legend = L.control({ position: "bottomright" });
+                        legend.onAdd = function(map) {
+                        var div = L.DomUtil.create("div", "legend");
+                        div.innerHTML = `
+                            <div id="legend-title">Legend</div>
+                            <p>
+                                <img src="icon/batas.png" width="18.83px"/> City Administration Boundaries <br>
+                                <h5 style="font-weight: bold; font-size: 11pt; margin-top: 10px; margin-bottom: 8px; color: #333;">
+                                    Index Classification</h5>
+                                <i style="background: #1a9641;margin-top:3px; margin-left:1px"></i>  Very Low <br>
+                                <i style="background: #a6d96a;margin-top:3px; margin-left:1px"></i>  Low <br>
+                                <i style="background: #ffffc0;margin-top:3px; margin-left:1px"></i>  Moderate <br>
+                                <i style="background: #fdae61;margin-top:3px; margin-left:1px"></i>  High <br>
+                                <i style="background: #d7191c;margin-top:3px; margin-left:1px"></i>  Very High 
+                            </p>
+                        `;
+                        return div;
+                    }
+                        legend.addTo(map)
+                        var geocoder = L.Control.geocoder({
+                            position: 'topright',
+                        }).addTo(map);                    
+                        var scale = L.control.scale().addTo(map);
+                        </script>
+    </body>
+</html>
+<!---------Labelgun--------->
+<script src="https://unpkg.com/rbush@2.0.2/rbush.min.js"></script>
+<script src="https://unpkg.com/labelgun@6.1.0/lib/labelgun.min.js"></script>
